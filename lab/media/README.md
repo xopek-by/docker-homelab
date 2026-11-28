@@ -61,13 +61,19 @@ converted, which is cheap.
   the VPN container would send replies into the tunnel.
 - Notifications go to the Telegram group Homelab.
 
-## What is configured (2026-11-11)
+## What is configured (2026-11-11, size tiers 2026-11-28)
 
-- Radarr/Sonarr: profile `1080p Direct Play` (the only one), size limits
-  5/25/60 MB per minute for 1080p and 3/15/35 for 720p. Custom formats:
-  Russian audio +100, Original audio +50, HEVC +10, Dolby Vision -1000,
-  Hardcoded subs -1000, 3D -10000. Minimum score 50 (Russian or original),
-  upgrades continue until 150 (Russian + original).
+- Radarr/Sonarr: profile `1080p Direct Play` (the only one). Size limits in MB
+  per minute: 1080p 5/25/85 in Radarr (2 h movie up to ~10 GB), 5/25/60 in
+  Sonarr; 720p 3/15/35. Custom formats: Russian audio +100, Original audio +50,
+  HEVC +10, Russian subs only (`Sub RUS`) -100, Dolby Vision -1000,
+  Hardcoded subs -1000, 3D -10000. Minimum score 40, upgrades continue until
+  150 (Russian + original, not oversized).
+- Radarr size tiers: custom format `Oversized` (> 8 GB) -55, so a compact
+  release always wins over a big one, and a big file is replaced once a
+  compact one appears. Delay profile: torrents wait 60 min after publication
+  unless the score is >= 150 (ideal release), so fresh releases get a chance
+  to be compact; older releases are grabbed at once.
 - Prowlarr: RuTor, NoNaMe Club, NewStudio (public, "RUS" appended to titles),
   synced to Radarr/Sonarr with category 8000 added. RuTracker needs an
   account: add it in Prowlarr with "Add RUS to title" enabled.
