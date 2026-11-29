@@ -5,12 +5,8 @@ services:
     image: n8nio/n8n:2.46.7
     container_name: n8n
     restart: unless-stopped
-    ports:
-      # Services on other hosts (Komodo, Proxmox) post webhooks here. Not bound to 10.0.0.101:
-      # Docker starts before the VM gets its address after a host reboot, and the bind would fail.
-      - "5678:5678"
     environment:
-      TZ: Europe/Warsaw
+      TZ: ${TZ:-Europe/Warsaw}
       GENERIC_TIMEZONE: Europe/Warsaw
       NODE_ENV: production
       N8N_HOST: automate.mbuz.uk
@@ -30,6 +26,10 @@ services:
       # Holds database.sqlite and the credentials encryption key (config) - back it up
       - /opt/docker_data/n8n/app:/home/node/.n8n
       - /opt/docker_data/n8n/files:/files
+    ports:
+      # Services on other hosts (Komodo, Proxmox) post webhooks here. Not bound to 10.0.0.101:
+      # Docker starts before the VM gets its address after a host reboot, and the bind would fail.
+      - "5678:5678"
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:5678/healthz || exit 1"]
       interval: 1m

@@ -1,48 +1,49 @@
 services:
   bookstack:
-    image: lscr.io/linuxserver/bookstack
+    image: lscr.io/linuxserver/bookstack:latest
     container_name: bookstack
+    restart: unless-stopped
+    depends_on:
+      bookstack-database:
+        condition: service_healthy
     environment:
-      - PUID=1000
-      - PGID=1000
-      - APP_URL=${APP_URL}
-      - DB_HOST=bookstack_database
-      - DB_PORT=3306
-      - DB_USER=bookstack
-      - DB_PASS=${DB_USER_PASS}
-      - DB_DATABASE=bookstackapp
+      TZ: ${TZ:-Europe/Warsaw}
+      PUID: 1000
+      PGID: 1000
+      APP_URL: ${APP_URL}
+      DB_HOST: bookstack-database
+      DB_PORT: 3306
+      DB_USER: bookstack
+      DB_PASS: ${DB_USER_PASS}
+      DB_DATABASE: bookstackapp
     volumes:
       - ${PATH_TO_CONFIG}:/config
     ports:
       - "6875:80"
-    restart: unless-stopped
-    depends_on:
-      bookstack_database:
-        condition: service_healthy
     networks:
       - bookstack-net
 
-  bookstack_database:
-    image: lscr.io/linuxserver/mariadb
-    container_name: bookstack_database
+  bookstack-database:
+    image: lscr.io/linuxserver/mariadb:latest
+    container_name: bookstack-database
+    restart: unless-stopped
     environment:
-      - PUID=1000
-      - PGID=1000
-      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASS}
-      - TZ=${TZ}
-      - MYSQL_DATABASE=bookstackapp
-      - MYSQL_USER=bookstack
-      - MYSQL_PASSWORD=${DB_USER_PASS}
+      TZ: ${TZ:-Europe/Warsaw}
+      PUID: 1000
+      PGID: 1000
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS}
+      MYSQL_DATABASE: bookstackapp
+      MYSQL_USER: bookstack
+      MYSQL_PASSWORD: ${DB_USER_PASS}
     volumes:
       - ${PATH_TO_DB}:/config
-    restart: unless-stopped
+    networks:
+      - bookstack-net
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
       timeout: 5s
       retries: 5
-    networks:
-      - bookstack-net
 
 networks:
   bookstack-net:

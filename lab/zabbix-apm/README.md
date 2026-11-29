@@ -1,4 +1,4 @@
-# Zabbix APM backend (Oracle VM)
+# zabbix-apm
 
 Storage and collector for Zabbix 8.0 APM (Monitoring > APM, Telemetry query items). Runs on the Oracle VM
 next to the Zabbix server and frontend, so they read ClickHouse locally.
@@ -12,7 +12,31 @@ home OTel collectors --OTLP/gRPC, mTLS--> Oracle :443 nginx (SNI otlp.apm)
 Port 443 is already open in the OCI security list, so no new ports are exposed. nginx accepts only clients
 with a certificate signed by the private CA.
 
-## How to start
+## Services
+
+| Service | Container | Image | URL/port |
+| --- | --- | --- | --- |
+| clickhouse | `zabbix-apm-clickhouse` | `clickhouse/clickhouse-server` | `127.0.0.1:8123` (local only) |
+| apm-proxy | `zabbix-apm-proxy` | `zabbix/zabbix-proxy-sqlite3` (8.0) | host network, `127.0.0.1:4317` (behind nginx on :443) |
+
+## Configuration
+
+Variables (see `.env.example`; in Komodo they go to the stack environment):
+
+- `DATA_FOLDER` - ClickHouse data and logs, APM proxy SQLite buffer.
+- `CLICKHOUSE_ADMIN_USER`, `CLICKHOUSE_ADMIN_PASSWORD` - ClickHouse admin account (schema creation only);
+  Zabbix uses its own user, see below.
+
+Files in this directory: `zabbix_proxy_apm.conf` (proxy config), `nginx-otlp-grpc.conf` (nginx site, see step 6).
+
+## Deploy
+
+Komodo stack `zabbix-apm`, run directory `lab/zabbix-apm` (on the Oracle VM). Lab stacks use `:latest` and are
+updated by the Komodo Global Auto Update. First-time setup is below.
+
+## Notes
+
+### First-time setup
 
 1. Create `.env` from `.env.example`.
 2. `docker compose up -d`.

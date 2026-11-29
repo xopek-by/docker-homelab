@@ -3,10 +3,11 @@ services:
     image: otel/opentelemetry-collector-contrib:latest
     container_name: otel-collector
     restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yaml"]
     # Needs root to read /var/lib/docker/containers and the Docker socket
     user: "0:0"
-    command: ["--config=/etc/otelcol/config.yaml"]
     environment:
+      TZ: ${TZ:-Europe/Warsaw}
       OPENOBSERVE_ENDPOINT: ${OPENOBSERVE_ENDPOINT:-http://10.0.0.101:5080/api/default}
       OPENOBSERVE_AUTH: ${OPENOBSERVE_AUTH}
       ZABBIX_APM_ENDPOINT: ${ZABBIX_APM_ENDPOINT}

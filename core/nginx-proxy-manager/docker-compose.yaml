@@ -5,15 +5,17 @@ services:
     restart: unless-stopped
     env_file:
       - .env
-    ports:
-      - "${NPM_HTTP_PORT:-80}:80"
-      - "${NPM_ADMIN_PORT:-81}:81"
-      - "${NPM_HTTPS_PORT:-443}:443"
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
     volumes:
       - ${NGINX_DATA}:/data
       - ${NGINX_LETSENCRYPT}:/etc/letsencrypt
       # Authelia forward-auth snippets, used from proxy host "Advanced" configs
       - ./snippets:/snippets:ro
+    ports:
+      - "${NPM_HTTP_PORT:-80}:80"
+      - "${NPM_ADMIN_PORT:-81}:81"
+      - "${NPM_HTTPS_PORT:-443}:443"
     networks:
       - default
       # Shared with Authelia and other services that should be reachable only via NPM

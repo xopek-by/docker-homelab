@@ -6,18 +6,23 @@ services:
     container_name: zabbix-apm-clickhouse
     restart: unless-stopped
     environment:
+      TZ: ${TZ:-Europe/Warsaw}
       # Admin user, used only to create the schema and the zabbix user
       CLICKHOUSE_USER: ${CLICKHOUSE_ADMIN_USER:-default}
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_ADMIN_PASSWORD}
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
-      TZ: Europe/Warsaw
-    ports:
-      # Local only: the Zabbix server, frontend and APM proxy run on this host
-      - "127.0.0.1:8123:8123"
     volumes:
       - ${DATA_FOLDER}/clickhouse:/var/lib/clickhouse
       - ${DATA_FOLDER}/clickhouse-log:/var/log/clickhouse-server
       - ./config.d/low-memory.xml:/etc/clickhouse-server/config.d/low-memory.xml:ro
+    ports:
+      # Local only: the Zabbix server, frontend and APM proxy run on this host
+      - "127.0.0.1:8123:8123"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     ulimits:
       nofile:
         soft: 262144
@@ -26,29 +31,24 @@ services:
       resources:
         limits:
           memory: 3072M
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
 
   apm-proxy:
     image: zabbix/zabbix-proxy-sqlite3:ubuntu-8.0-latest
     container_name: zabbix-apm-proxy
     restart: unless-stopped
-    # Host network: talks to the local server on 127.0.0.1:10051 and listens for OTLP on 127.0.0.1:4317
-    network_mode: host
+    depends_on:
+      - clickhouse
     environment:
+      TZ: ${TZ:-Europe/Warsaw}
       ZBX_HOSTNAME: apm-proxy-oracle
       ZBX_PROXYMODE: "0"
       ZBX_SERVER_HOST: 127.0.0.1
       ZBX_LISTENPORT: "10052"
-      TZ: Europe/Warsaw
     volumes:
       - ./zabbix_proxy_apm.conf:/etc/zabbix/zabbix_proxy_apm.conf:ro
       - ${DATA_FOLDER}/proxy:/var/lib/zabbix/db_data
-    depends_on:
-      - clickhouse
+    # Host network: talks to the local server on 127.0.0.1:10051 and listens for OTLP on 127.0.0.1:4317
+    network_mode: host
     deploy:
       resources:
         limits:

@@ -1,17 +1,33 @@
-# Authelia
+# authelia
 
 Single sign-on and 2FA (TOTP, passkeys) for services published through Nginx Proxy Manager.
+Runs on docker-apps on the external Docker network `proxy`, shared with NPM.
 
-- Portal: `https://auth.mbuz.uk`
-- Runs on docker-apps on the external Docker network `proxy`, shared with NPM. No published ports.
-- Config: [`configuration.yml`](configuration.yml) (in git, no secrets).
+## Services
+
+| Service | Container | Image | URL/port |
+| --- | --- | --- | --- |
+| authelia | `authelia` | `authelia/authelia` | `https://auth.mbuz.uk` (portal, via NPM; no published ports, 9091 inside the `proxy` network) |
+| redis | `authelia-redis` | `valkey/valkey` (alpine) | internal network only |
+
+## Configuration
+
+- Config: [`configuration.yaml`](configuration.yaml) (in git, no secrets).
 - Host data in `${AUTHELIA_DATA}` (default `/opt/docker_data/authelia`):
-  - `secrets/JWT_SECRET`, `secrets/SESSION_SECRET`, `secrets/STORAGE_ENCRYPTION_KEY` — random, `chmod 600`, never in git;
-  - `data/users_database.yml` — users and argon2 password hashes;
-  - `data/db.sqlite3` — 2FA devices, sessions;
-  - `data/notification.txt` — one-time codes until SMTP is configured.
+  - `secrets/JWT_SECRET`, `secrets/SESSION_SECRET`, `secrets/STORAGE_ENCRYPTION_KEY` - random, `chmod 600`, never in git;
+  - `data/users_database.yml` - users and argon2 password hashes;
+  - `data/db.sqlite3` - 2FA devices, sessions;
+  - `data/notification.txt` - one-time codes until SMTP is configured.
+- Variables (see `.env.example`): `AUTHELIA_DATA`, `TZ`.
 
-## First-time setup
+## Deploy
+
+Komodo stack `authelia`, run directory `core/authelia`. Updates arrive as Renovate pull requests.
+First-time setup is below.
+
+## Notes
+
+### First-time setup
 
 ```bash
 # On docker-apps
@@ -37,13 +53,13 @@ users:
     groups: ['admins']
 ```
 
-Register TOTP or a passkey at `https://auth.mbuz.uk` → the confirmation code appears in `data/notification.txt`.
+Register TOTP or a passkey at `https://auth.mbuz.uk` -> the confirmation code appears in `data/notification.txt`.
 
-## Portal host in NPM (`auth.mbuz.uk`)
+### Portal host in NPM (`auth.mbuz.uk`)
 
 A regular NPM proxy host, visible in the UI:
 
-- Domain `auth.mbuz.uk` → `http` `authelia` `9091`; SSL: `*.mbuz.uk` certificate, Force SSL, HTTP/2, Websockets on, Block exploits off.
+- Domain `auth.mbuz.uk` -> `http` `authelia` `9091`; SSL: `*.mbuz.uk` certificate, Force SSL, HTTP/2, Websockets on, Block exploits off.
 - **Advanced** tab owns `location /` (so NPM does not add its default one):
 
 ```nginx
@@ -74,10 +90,10 @@ map $http_cf_connecting_ip $authelia_client_ip {
 }
 ```
 
-## Protecting an NPM proxy host
+### Protecting an NPM proxy host
 
 NPM mounts the snippets from [`../nginx-proxy-manager/snippets`](../nginx-proxy-manager/snippets) at `/snippets`.
-In the proxy host → **Advanced** tab (leave Custom Locations empty):
+In the proxy host -> **Advanced** tab (leave Custom Locations empty):
 
 ```nginx
 include /snippets/authelia-location.conf;

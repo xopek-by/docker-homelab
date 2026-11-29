@@ -5,14 +5,16 @@ services:
     image: eclipse-mosquitto:2.1.4-alpine
     container_name: mosquitto
     restart: unless-stopped
-    ports:
-      # Not bound to 10.0.0.101: Docker starts before the VM gets its address after a reboot.
-      # LAN clients (ESPHome, Zigbee2MQTT, car-dash later) may connect; anonymous access is off.
-      - "1883:1883"
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - /opt/docker_data/mqtt/passwd:/mosquitto/config/passwd:ro
       - /opt/docker_data/mqtt/data:/mosquitto/data
+    ports:
+      # Not bound to 10.0.0.101: Docker starts before the VM gets its address after a reboot.
+      # LAN clients (ESPHome, Zigbee2MQTT, car-dash later) may connect; anonymous access is off.
+      - "1883:1883"
     healthcheck:
       test: ["CMD-SHELL", "nc -z 127.0.0.1 1883"]
       interval: 30s
@@ -25,11 +27,10 @@ services:
     image: ghcr.io/funkeyflo/ps5-mqtt:1.9.4
     container_name: ps5-mqtt
     restart: unless-stopped
-    # Required: device discovery uses UDP broadcasts on the LAN.
-    network_mode: host
     depends_on:
       - mosquitto
     environment:
+      TZ: ${TZ:-Europe/Warsaw}
       # Password comes from the Komodo stack environment (not in git)
       MQTT_USERNAME: ps5
       MQTT_PASSWORD: ${PS5_MQTT_PASSWORD:?set in Komodo stack environment}
@@ -49,3 +50,5 @@ services:
       ACCOUNT_IDLE_CHECK_INTERVAL: "60000"
     volumes:
       - /opt/docker_data/mqtt/ps5:/config
+    # Required: device discovery uses UDP broadcasts on the LAN.
+    network_mode: host

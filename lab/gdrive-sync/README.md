@@ -1,8 +1,42 @@
-# Google Drive -> Seafile sync
+# gdrive-sync
 
 One-way sync of "My Drive" into the Seafile library **Google Drive**, every
 15 minutes (`SYNC_INTERVAL`). Runs on `cloud` (VM 102) next to Seafile as
 [rclone](https://rclone.org/) in a loop (`sync.sh`).
+
+## Services
+
+| Service | Container | Image | URL/port |
+| --- | --- | --- | --- |
+| gdrive-sync | `gdrive-sync` | `rclone/rclone` | no published port |
+
+## Configuration
+
+Variables (see `.env.example`): `TIME_ZONE`, `SYNC_INTERVAL` (seconds between runs), `MAX_DELETE`,
+`CONFIG_DIR` (default `/opt/docker_data/gdrive-sync`), `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`,
+`TELEGRAM_THREAD_ID` (Telegram alerts, Homelab group, Alerts topic).
+
+| Path | What |
+| --- | --- |
+| `sync.sh` | The loop (this directory is mounted as `/app`, picked up on restart) |
+| `setup.sh` | One-time creation of `rclone.conf` |
+| `/opt/docker_data/gdrive-sync/rclone.conf` | Google token + Seafile credentials (not in git) |
+| `/opt/docker_data/gdrive-sync/sync.log` | rclone log of all runs (last 20000 lines) |
+
+## Deploy
+
+Komodo stack `gdrive-sync`, run directory `lab/gdrive-sync` (on `cloud`). Lab stacks use `:latest` and are
+updated by the Komodo Global Auto Update. Do the one-time setup below first.
+
+Operations:
+
+- Run now: `docker restart gdrive-sync`.
+- Token expired / revoked: repeat steps 2-3 of the setup.
+- Full log: `sudo tail -f /opt/docker_data/gdrive-sync/sync.log`.
+
+## Notes
+
+### Behaviour
 
 - Drive is the source of truth: files deleted in Drive are deleted in Seafile
   as well. They stay recoverable from the library history / trash in Seafile.
@@ -18,16 +52,7 @@ One-way sync of "My Drive" into the Seafile library **Google Drive**, every
 - Uploads go through NPM (`seafile.mbuz.uk`), whose default body limit is
   2000 MB, so single files bigger than ~2 GB will fail.
 
-## Files
-
-| Path | What |
-| --- | --- |
-| `sync.sh` | The loop (this directory is mounted as `/app`, picked up on restart) |
-| `setup.sh` | One-time creation of `rclone.conf` |
-| `/opt/docker_data/gdrive-sync/rclone.conf` | Google token + Seafile credentials (not in git) |
-| `/opt/docker_data/gdrive-sync/sync.log` | rclone log of all runs (last 20000 lines) |
-
-## One-time setup
+### One-time setup
 
 1. **Seafile sync user.** In Seafile: System Admin -> Users -> Add user, e.g.
    `gdrive-sync@mbuz.uk` with a long random password, no 2FA. A separate
@@ -52,9 +77,3 @@ One-way sync of "My Drive" into the Seafile library **Google Drive**, every
    Paste the token, the Seafile user and password. The script checks both
    remotes and creates the library.
 4. The container picks up the config within a minute: `docker logs -f gdrive-sync`.
-
-## Operations
-
-- Run now: `docker restart gdrive-sync`.
-- Token expired / revoked: repeat steps 2-3.
-- Full log: `sudo tail -f /opt/docker_data/gdrive-sync/sync.log`.

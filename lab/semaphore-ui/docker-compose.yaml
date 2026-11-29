@@ -1,22 +1,24 @@
 services:
   semaphore:
-    container_name: semaphore-ui
     image: semaphoreui/semaphore:latest
+    container_name: semaphore-ui
     restart: unless-stopped
-    ports:
-      - "3030:3000"
     env_file:
       - .env
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
     volumes:
       - semaphore-data:/var/lib/semaphore
       - semaphore-config:/etc/semaphore
+    ports:
+      - "3030:3000"
+    networks:
+      - semaphore-net
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-    networks:
-      - semaphore-net
 
 volumes:
   semaphore-data:

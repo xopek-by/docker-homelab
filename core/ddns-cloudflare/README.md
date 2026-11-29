@@ -1,15 +1,28 @@
-# Cloudflare DDNS
+# ddns-cloudflare
 
-This directory contains the configuration for the `favonia/cloudflare-ddns` Docker image. This image provides a DDNS client for Cloudflare, which automatically updates your DNS records when your IP address changes.
+[favonia/cloudflare-ddns](https://github.com/favonia/cloudflare-ddns) is a DDNS client for Cloudflare. It
+automatically updates your DNS records when your IP address changes.
 
-[GitHub Repository](https://github.com/favonia/cloudflare-ddns)
+## Services
 
-## How to start
+| Service | Container | Image | URL/port |
+| --- | --- | --- | --- |
+| cloudflare-ddns | `cloudflare-ddns` | `favonia/cloudflare-ddns` | host network, no web UI |
 
-1.  Create a `.env` file based on the `.env.example` file.
-2.  Set the `CLOUDFLARE_API_TOKEN` and `DOMAINS` variables in the `.env` file.
-3.  Run `docker-compose up -d` to start the application.
+## Configuration
 
-## Setup
+Variables (see `.env.example`; in Komodo they go to the stack environment):
 
-After starting the application, the DDNS client will automatically update your Cloudflare DNS records.
+- `CLOUDFLARE_API_TOKEN` - Cloudflare API token (User -> My Profile -> API tokens).
+- `DOMAINS` - the domains to keep updated (Cloudflare zone, Dashboard -> Web Sites).
+
+## Deploy
+
+Komodo stack `ddns-cloudflare`, run directory `core/ddns-cloudflare`. Updates arrive as Renovate pull requests.
+
+Without Komodo: create `.env` from `.env.example`, set `CLOUDFLARE_API_TOKEN` and `DOMAINS`,
+then run `docker compose up -d`.
+
+## Notes
+
+After starting, the DDNS client automatically updates your Cloudflare DNS records; no further setup is needed.

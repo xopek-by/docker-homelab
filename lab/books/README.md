@@ -1,17 +1,34 @@
-# Books (Calibre-Web Automated + LazyLibrarian)
+# books
 
+Calibre-Web Automated (CWA) library with Send-to-Kindle, plus LazyLibrarian for wanted books.
 Runs on `apps` (VM 101). Reading device: Kindle (Send-to-Kindle by e-mail).
 
-| Service | URL | Purpose |
-| --- | --- | --- |
-| Calibre-Web Automated | https://books.mbuz.uk | Library, web reader, Send-to-Kindle |
-| LazyLibrarian | https://lazylibrarian.mbuz.uk | Wanted books, searches Prowlarr indexers, downloads via Transmission |
+## Services
+
+| Service | Container | Image | URL/port |
+| --- | --- | --- | --- |
+| calibre-web (Calibre-Web Automated) | `calibre-web` | `crocodilestick/calibre-web-automated` | https://books.mbuz.uk - library, web reader, Send-to-Kindle |
+| lazylibrarian | `lazylibrarian` | `lscr.io/linuxserver/lazylibrarian` | https://lazylibrarian.mbuz.uk - wanted books, searches Prowlarr indexers, downloads via Transmission |
 
 Both publish no ports and sit behind NPM + Authelia forward-auth (LAN and
 Tailscale only). CWA trusts the `Remote-User` header from Authelia
 ("Reverse Proxy Login" in its admin settings).
 
-## Storage
+## Configuration
+
+- App configs: `/opt/docker_data/{calibre-web,lazylibrarian}` (`CONFIG_ROOT`, default `/opt/docker_data`).
+- Variables: `PUID`, `PGID`, `TZ`, `CONFIG_ROOT`; no secrets in the stack environment.
+- Accounts and credentials: see "Accounts" in the Notes.
+
+## Deploy
+
+Komodo stack `books`, run directory `lab/books`. Lab stacks use `:latest` and are updated by the Komodo Global
+Auto Update. The containers join the `proxy`, `media_media` and `transmission_default` networks, so the
+[media](../media/README.md) and [transmission](../../core/transmission/README.md) stacks must exist.
+
+## Notes
+
+### Storage
 
 ```
 /srv/books/library   <- Calibre library (metadata.db + books), dedicated 20G disk scsi1 of VM 101
@@ -26,7 +43,7 @@ is no longer used for this library. The old copy stays read-only in
 `/mnt/media/calibre` (state of 2026-01-08). Backups: PBS backs up the whole VM,
 including the books disk.
 
-## Flow
+### Flow
 
 1. Add an author or book in LazyLibrarian (or drop a file into `/srv/books/ingest`).
 2. LazyLibrarian searches Prowlarr indexers and sends the torrent to
@@ -44,7 +61,7 @@ Prowlarr pushes its indexers to LazyLibrarian (application "LazyLibrarian",
 full sync, book categories only), so a new indexer in Prowlarr shows up there
 without manual steps.
 
-## Accounts
+### Accounts
 
 - CWA user `mbuz` (admin) matches the Authelia user; login comes from the
   `Remote-User` header. Local password for API/OPDS/Homepage:

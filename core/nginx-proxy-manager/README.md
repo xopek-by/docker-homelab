@@ -1,26 +1,45 @@
-# Nginx Proxy Manager
+# nginx-proxy-manager
 
-Nginx Proxy Manager (NPM) is an open-source tool that provides a simple, web-based graphical user interface (GUI) for managing Nginx reverse proxies. It's designed to simplify the complexities of configuring web servers, SSL certificates, and reverse proxies, making it accessible even for users without deep expertise in Nginx or command-line operations.
+Nginx Proxy Manager (NPM) is an open-source tool that provides a simple, web-based graphical user interface (GUI)
+for managing Nginx reverse proxies. It's designed to simplify the complexities of configuring web servers,
+SSL certificates, and reverse proxies, making it accessible even for users without deep expertise in Nginx or
+command-line operations.
 
 [Nginx Proxy Manager Website](https://nginxproxymanager.com/)
 
-## How to start
+## Services
 
-1.  Create a `.env` file based on the `.env.example` file.
-2.  Set the `NGINX_DATA` and `NGINX_LETSENCRYPT` variables in the `.env` file.
-3.  Run `docker-compose up -d` to start the application.
-4.  The application will be available at [http://localhost:81](http://localhost:81).
+| Service | Container | Image | URL/port |
+| --- | --- | --- | --- |
+| app | `nginx-proxy-manager` | `jc21/nginx-proxy-manager` | 80 and 443 (proxy), 81 (admin UI, `http://localhost:81`); ports are overridable with `NPM_HTTP_PORT`, `NPM_ADMIN_PORT`, `NPM_HTTPS_PORT` |
 
-## Setup
+## Configuration
 
-After starting the application, you can access the web interface and log in with the default credentials:
+Variables (see `.env.example`; in Komodo they go to the stack environment):
+
+- `NGINX_DATA` - where the proxy data is stored (on apps `/opt/docker_data/nginx-proxy/data`).
+- `NGINX_LETSENCRYPT` - where the Let's Encrypt data is stored.
+
+The snippets in `snippets/` are mounted at `/snippets` (used for Authelia forward auth, see the
+[authelia](../authelia/README.md) stack).
+
+## Deploy
+
+Komodo stack `nginx-proxy-manager`, run directory `core/nginx-proxy-manager`. Updates arrive as Renovate pull requests.
+
+Without Komodo: create `.env` from `.env.example`, set `NGINX_DATA` and `NGINX_LETSENCRYPT`,
+then run `docker compose up -d`.
+
+## Notes
+
+After the first start, log in to the admin UI with the default credentials:
 
 -   **Email**: `admin@example.com`
 -   **Password**: `changeme`
 
 You will be prompted to change the password after your first login.
 
-## Origin firewall (host `apps`, not part of the stack)
+### Origin firewall (host `apps`, not part of the stack)
 
 The router forwards WAN 80/443 straight to apps, so NPM is reachable without
 Cloudflare. `host/origin-firewall.sh` (installed to `/usr/local/sbin/`, run by

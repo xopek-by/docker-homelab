@@ -1,16 +1,28 @@
-# Guacamole
+# guacamole
 
-Apache Guacamole is a free and open-source, clientless remote desktop gateway that allows you to access remote computers and servers through a web browser. It supports standard protocols like VNC, RDP, and SSH.
+[Apache Guacamole](https://guacamole.apache.org/) is a free and open-source, clientless remote desktop gateway
+that allows you to access remote computers and servers through a web browser. It supports standard protocols
+like VNC, RDP, and SSH.
 
-[Apache Guacamole Website](https://guacamole.apache.org/)
+## Services
 
-## How to start
+| Service | Container | Image | URL/port |
+| --- | --- | --- | --- |
+| guacamole | `guacamole` | `abesnier/guacamole` | 8080 (`http://localhost:8080`) |
 
-1.  Create a `.env` file based on the `.env.example` file.
-2.  Set the `PATH_TO_CONFIG` variable in the `.env` file.
-3.  Run `docker-compose up -d` to start the application.
-4.  The application will be available at [http://localhost:8080](http://localhost:8080).
+## Configuration
 
-## Setup
+Variables (see the compose file; in Komodo they go to the stack environment):
 
-After starting the application, you can access the web interface and configure your connections.
+- `PATH_TO_CONFIG` - host path for the Guacamole config.
+
+## Deploy
+
+Komodo stack `guacamole`, run directory `lab/guacamole`. Lab stacks use `:latest` and are updated by the
+Komodo Global Auto Update.
+
+Without Komodo: set `PATH_TO_CONFIG` in `.env`, then run `docker compose up -d`.
+
+## Notes
+
+After starting, open the web interface and configure your connections.

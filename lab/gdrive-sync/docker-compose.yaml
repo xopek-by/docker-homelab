@@ -8,14 +8,14 @@ services:
     restart: unless-stopped
     entrypoint: ["/bin/sh", "/app/sync.sh"]
     environment:
-      - TZ=${TIME_ZONE:-Europe/Warsaw}
+      TZ: ${TZ:-Europe/Warsaw}
       # Seconds between the end of one run and the start of the next
-      - SYNC_INTERVAL=${SYNC_INTERVAL:-900}
+      SYNC_INTERVAL: ${SYNC_INTERVAL:-900}
       # Safety net: a run that would delete more files than this stops and alerts instead
-      - MAX_DELETE=${MAX_DELETE:-500}
-      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
-      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
-      - TELEGRAM_THREAD_ID=${TELEGRAM_THREAD_ID:-}
+      MAX_DELETE: ${MAX_DELETE:-500}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      TELEGRAM_THREAD_ID: ${TELEGRAM_THREAD_ID:-}
     volumes:
       - ${CONFIG_DIR:-/opt/docker_data/gdrive-sync}:/config/rclone
       # Mount the directory, not the file: git replaces sync.sh with a new inode on pull,

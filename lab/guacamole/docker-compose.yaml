@@ -4,19 +4,21 @@
 services:
   guacamole:
     image: abesnier/guacamole:latest
-    restart: unless-stopped
     container_name: guacamole
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
     volumes:
       - ${PATH_TO_CONFIG}:/config
     ports:
       - 8080:8080
+    networks:
+      - guacamole-net
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/"]
       interval: 30s
       timeout: 10s
       retries: 3
-    networks:
-      - guacamole-net
 
 networks:
   guacamole-net:

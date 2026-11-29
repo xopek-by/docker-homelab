@@ -1,7 +1,15 @@
-# AdGuard Home sync
+# adguardhome-sync
 
 [adguardhome-sync](https://github.com/bakito/adguardhome-sync) copies the configuration of the origin
 AdGuard Home to the replica every 10 minutes.
+
+## Services
+
+| Service | Container | Image | URL/port |
+| --- | --- | --- | --- |
+| adguardhome-sync | `adguardhome-sync` | `ghcr.io/bakito/adguardhome-sync` | no published port |
+
+## Configuration
 
 | Role | Host | Notes |
 | --- | --- | --- |
@@ -11,5 +19,11 @@ AdGuard Home to the replica every 10 minutes.
 Both instances have a dedicated AdGuard user `sync` (bcrypt hash in `AdGuardHome.yaml`).
 Its password is in the Komodo stack environment as `SYNC_PASSWORD`
 (source on docker-apps: `/opt/docker_data/adguardhome-sync/SYNC_PASSWORD`).
+
+## Deploy
+
+Komodo stack `adguardhome-sync`, run directory `core/adguardhome-sync`. Updates arrive as Renovate pull requests.
+
+## Notes
 
 Logs: `docker logs adguardhome-sync`.

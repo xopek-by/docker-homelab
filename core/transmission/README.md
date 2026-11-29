@@ -1,16 +1,34 @@
-# Transmission with OpenVPN (haugene/transmission-openvpn)
+# transmission
 
-This directory contains the configuration for the `haugene/transmission-openvpn` Docker image. This image bundles the Transmission BitTorrent client with an OpenVPN client, which ensures that all of Transmission's traffic is routed through a VPN tunnel, enhancing privacy and security.
+[haugene/transmission-openvpn](https://github.com/haugene/docker-transmission-openvpn) bundles the Transmission
+BitTorrent client with an OpenVPN client, which ensures that all of Transmission's traffic is routed through a
+VPN tunnel, enhancing privacy and security.
 
-[GitHub Repository](https://github.com/haugene/docker-transmission-openvpn)
+## Services
 
-## How to start
+| Service | Container | Image | URL/port |
+| --- | --- | --- | --- |
+| transmission-openvpn | `transmission-openvpn` | `haugene/transmission-openvpn` | 9091 (web interface, `http://localhost:9091`) |
 
-1.  Create a `.env` file based on the `.env.example` file.
-2.  Set the environment variables in the `.env` file, including your VPN provider and credentials.
-3.  Run `docker-compose up -d` to start the application.
-4.  The Transmission web interface will be available at [http://localhost:9091](http://localhost:9091).
+## Configuration
 
-## Setup
+Variables (see `.env.example`; in Komodo they go to the stack environment):
 
-After starting the application, you can access the Transmission web interface to manage your torrents. The OpenVPN client will automatically connect to your VPN provider.
+- `PATH_TO_CONFIG`, `PATH_TO_DOWNLOADS`, `PATH_TO_WATCH_FOLDER` - host paths for config, downloads
+  (`/data` in the container) and the watch folder.
+- `LOCAL_NETWORK` - LAN allowed to reach the web interface.
+- `OPENVPN_PROVIDER`, `OPENVPN_CONFIG`, `NORDVPN_COUNTRY`, `OPENVPN_USERNAME`, `OPENVPN_PASSWORD` - VPN provider and credentials.
+- `TRANSMISSION_WEB_UI` - web UI (combustion, kettu, transmission-web-control, flood-for-transmission, shift, transmissionic).
+
+## Deploy
+
+Komodo stack `transmission`, run directory `core/transmission`. Updates arrive as Renovate pull requests.
+
+Without Komodo: create `.env` from `.env.example`, set the variables including your VPN provider and
+credentials, then run `docker compose up -d`.
+
+## Notes
+
+After starting, open the Transmission web interface to manage your torrents. The OpenVPN client connects to
+your VPN provider automatically. The [media](../../lab/media/README.md) and [books](../../lab/books/README.md)
+stacks use this container over the `transmission_default` network.

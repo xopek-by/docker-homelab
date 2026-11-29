@@ -4,6 +4,7 @@ services:
     container_name: vaultwarden
     restart: unless-stopped
     environment:
+      TZ: ${TZ:-Europe/Warsaw}
       DOMAIN: "${DOMAIN}"
       # Only the existing account; new users via admin invite if ever needed
       SIGNUPS_ALLOWED: "false"
