@@ -1,4 +1,4 @@
-﻿# Docker Projects
+# Docker Projects
 
 Docker Compose stacks for my homelab. Each project lives in its own directory with a `docker-compose.yaml`, a `.env.example` (where variables are needed) and usually a README.
 

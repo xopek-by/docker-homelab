@@ -1,1 +1,14 @@
+# Secrets: only .env.example files are tracked
 .env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors, backups and OS files
+*.bak
+*.swp
+*~
+.DS_Store
