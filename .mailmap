@@ -1,0 +1,15 @@
+# Canonical commit identities (git log, shortlog and blame use this file).
+# Owner
+Maksym Buz <buz.maxim@gmail.com> Max Buz <79866323+xopek-by@users.noreply.github.com>
+Maksym Buz <buz.maxim@gmail.com> Maksym Buz <79866323+xopek-by@users.noreply.github.com>
+Maksym Buz <buz.maxim@gmail.com> Maxim Buz <buz.maxim@gmail.com>
+Maksym Buz <buz.maxim@gmail.com> Maksym Buz <maksym.buz@zabbix.com>
+Maksym Buz <buz.maxim@gmail.com> mbuz <buz.maxim@gmail.com>
+# AI agent
+Claude LXC <claude@mbuz.uk> Claude (CT112) <claude@mbuz.uk>
+Claude LXC <claude@mbuz.uk> mbuz (claude-host) <mbuz@claude.local>
+Claude LXC <claude@mbuz.uk> mbuz <mbuz@homelab>
+Claude LXC <claude@mbuz.uk> mbuz <mbuz@ct112>
+Claude LXC <claude@mbuz.uk> mbuz <mbuz@devbox>
+# Bots
+Renovate Bot <renovate@mbuz.uk> renovate-bot <renovate@mbuz.uk>
