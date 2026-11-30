@@ -13,7 +13,7 @@ BitTorrent traffic stays inside NordVPN.
 | Prowlarr | `prowlarr` | `lscr.io/linuxserver/prowlarr` | https://prowlarr.mbuz.uk; indexers (RuTracker, RuTor, ...), synced to Radarr/Sonarr |
 | Radarr | `radarr` | `lscr.io/linuxserver/radarr` | https://radarr.mbuz.uk; movies |
 | Sonarr | `sonarr` | `lscr.io/linuxserver/sonarr` | https://sonarr.mbuz.uk; TV shows |
-| Watchdog | `media-watchdog` | `python:3.13-alpine` | none; Telegram alerts for stuck requests and downloads (see below) |
+| Watchdog | `media-watchdog` | `python:3.13-alpine` | none; Telegram alerts for stuck requests and downloads, unreadable library files and Plex playback errors (see below) |
 
 Prowlarr, Radarr and Sonarr publish no external ports (bound to 127.0.0.1 only). They sit on the `proxy` network
 with NPM and use `AuthenticationMethod=External` in `config.xml`: login is done
@@ -51,6 +51,12 @@ hardlink: one copy on disk serves both seeding and Plex. Hardlinks were tested
 on this CIFS mount. Transmission sees the share as `/data`, hence the remote
 path mapping `transmission-openvpn: /data/ -> /mnt/media/transmission/` in
 Radarr and Sonarr.
+
+The share must be mounted with `nolease` (`/etc/fstab` on apps). Without it,
+while Transmission seeds a file, TrueNAS (Samba 4.20) rejects opening the same
+inode under its library name with INVALID_PARAMETER: Plex gets "Invalid
+argument" and shows "Conversion failed. The transcoder exited due to an error"
+(2026-11-30). The watchdog's readability check catches this.
 
 App configs (SQLite) are on the VM disk in `/opt/docker_data/<app>`, never on
 the SMB share.
@@ -118,7 +124,13 @@ container and posts to the Telegram topic Media when:
 - a Seerr request is approved for more than `STUCK_HOURS` (3) but Radarr/Sonarr
   has neither the file nor a download (for TV: aired, monitored episodes only).
   It re-triggers the search once, then reports;
-- a download has made no progress for `STUCK_HOURS`, or is blocked on import.
+- a download has made no progress for `STUCK_HOURS`, or is blocked on import;
+- a video file in the Plex library can't be opened (it reads the first 64 KB of
+  every file through a read-only mount of `/mnt/media/library`). One message lists
+  all new unreadable files; if a read hangs for 30 s it reports the share as hung;
+- the Plex log (`Logs/` of Plex, read-only) has transcoder errors since the
+  previous run: file name, number of attempts and the error. Files already
+  reported as unreadable are skipped.
 
 The same problem is reported again at most once per `REALERT_HOURS` (24).
 State: `/opt/docker_data/media-watchdog/state.json`.

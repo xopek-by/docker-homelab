@@ -109,6 +109,9 @@ services:
       - ${CONFIG_ROOT:-/opt/docker_data}/sonarr/config.xml:/keys/sonarr/config.xml:ro
       - ${CONFIG_ROOT:-/opt/docker_data}/seerr/settings.json:/keys/seerr/settings.json:ro
       - ${CONFIG_ROOT:-/opt/docker_data}/telegram/BOT_TOKEN:/keys/telegram/BOT_TOKEN:ro
+      # Library readability check and Plex transcoder errors (read-only)
+      - ${MEDIA_ROOT:-/mnt/media}/library:/library:ro
+      - ${CONFIG_ROOT:-/opt/docker_data}/plex/Library/Application Support/Plex Media Server/Logs:/plexlogs:ro
     networks: [media]
     logging: *logging
 
