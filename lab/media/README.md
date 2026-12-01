@@ -17,7 +17,7 @@ BitTorrent traffic stays inside NordVPN.
 
 Prowlarr, Radarr and Sonarr publish no external ports (bound to 127.0.0.1 only). They sit on the `proxy` network
 with NPM and use `AuthenticationMethod=External` in `config.xml`: login is done
-by Authelia forward-auth (proxy host "Advanced" tab, same as Mealie). Inside
+by Authelia forward-auth (proxy host "Advanced" tab). Inside
 the stack they talk to each other by container name with API keys.
 
 ## Configuration

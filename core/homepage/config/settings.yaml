@@ -16,7 +16,7 @@ quicklaunch:
 
 # Two tabs. Every group is pinned to a tab, so nothing
 # leaks onto both. Group headers are shown: each row is one logical section.
-#   Home:  Hypervisor | Storage side by side (2x2 each), Platform (5), House (4), Apps (5)
+#   Home:  Hypervisor | Storage side by side (2x2 each), Platform (5), House (4), Apps (3)
 #   Media: Watching, Automation, Activity (calendar + queues), Books
 layout:
   Overview:
@@ -41,7 +41,7 @@ layout:
   Apps:
     tab: Home
     style: row
-    columns: 5
+    columns: 3
   Watching:
     tab: Media
     style: row

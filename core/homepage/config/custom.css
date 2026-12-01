@@ -159,7 +159,6 @@ li[data-name="Air quality"] .service-icon [style*="mask"] { background: #34d399 
 li[data-name="This week"] .service-icon [style*="mask"]   { background: #fb923c !important; }
 
 /* Apps */
-li[data-name="Grafana"]     { --hl-accent: 249 115 22; }
 li[data-name="Vaultwarden"] { --hl-accent: 59 130 246; }
 li[data-name="Seafile"]     { --hl-accent: 250 204 21; }
 li[data-name="IT Tools"]    { --hl-accent: 34 197 94; }

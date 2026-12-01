@@ -225,14 +225,8 @@
                 - template: "{{ states('sensor.plex_watched_this_week') | float(0) | round(1) }} h"
                   label: Plex
 
-# 5 plain launcher tiles -> one row of 5.
+# 3 plain launcher tiles -> one row of 3.
 - Apps:
-    - Grafana:
-        href: "{{HOMEPAGE_VAR_GRAFANA_URL}}/login"
-        description: Dashboards
-        icon: grafana
-        siteMonitor: "{{HOMEPAGE_VAR_GRAFANA_URL}}"
-
     - Vaultwarden:
         href: "{{HOMEPAGE_VAR_VAULTWARDEN_URL}}"
         description: Passwords
@@ -245,13 +239,6 @@
         description: Documents
         icon: seafile
         siteMonitor: "{{HOMEPAGE_VAR_SEAFILE_URL}}"
-
-    - IT Tools:
-        href: "{{HOMEPAGE_VAR_IT_TOOLS_URL}}"
-        description: Dev toolbox
-        icon: it-tools
-        server: apps
-        container: it-tools
 
     - Landing:
         href: "{{HOMEPAGE_VAR_MYSITE_URL}}"

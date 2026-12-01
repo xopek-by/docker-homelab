@@ -24,7 +24,6 @@ The repository is hosted on Gitea at http://10.0.0.108:3000/homelab/docker.
 | [homeassistant](core/homeassistant/README.md) | Home Assistant in Docker (host network, no Supervisor) | apps |
 | [homepage](core/homepage/README.md) | Homepage: dashboard | apps |
 | [immich](core/immich/README.md) | Immich: photo and video library | - |
-| [it-tools](core/it-tools/README.md) | IT-Tools: handy tools for developers | - |
 | [komodo](core/komodo/README.md) | Komodo: deployment and management of the stacks (bootstrap, not deployed by Komodo itself) | apps (`agent-compose.yaml`: cloud) |
 | [mqtt](core/mqtt/README.md) | Mosquitto broker for Home Assistant plus the PS5 MQTT bridge | apps |
 | [n8n](core/n8n/README.md) | n8n: automations, notification hub, homelab assistant | apps |
@@ -41,10 +40,8 @@ The repository is hosted on Gitea at http://10.0.0.108:3000/homelab/docker.
 | Stack | Purpose | Host |
 | --- | --- | --- |
 | [books](lab/books/README.md) | Calibre-Web Automated and LazyLibrarian with Send-to-Kindle | apps |
-| [bookstack](lab/bookstack/README.md) | BookStack: wiki | - |
 | [gdrive-sync](lab/gdrive-sync/README.md) | Google Drive: one-way sync to Seafile (rclone) | cloud |
 | [guacamole](lab/guacamole/README.md) | Apache Guacamole: remote desktop gateway | - |
-| [mealie](lab/mealie/README.md) | Mealie: recipe manager | - |
 | [media](lab/media/README.md) | Plex, Seerr, Prowlarr, Radarr, Sonarr | apps |
 | [memos](lab/memos/README.md) | Memos: diary | apps |
 | [openobserve](lab/openobserve/README.md) | OpenObserve: logs, traces and metrics UI over OpenTelemetry | apps |
