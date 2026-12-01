@@ -34,7 +34,7 @@ services:
       - seafile-net
 
   seafile:
-    image: seafileltd/seafile-mc:13.0.29
+    image: seafileltd/seafile-mc:13.0.30
     container_name: seafile-server
     restart: unless-stopped
     depends_on:
