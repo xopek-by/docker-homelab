@@ -38,10 +38,10 @@ authentication_backend:
 access_control:
   default_policy: 'deny'
   rules:
-    - domain: 'auth.mbuz.uk'
+    - domain: ['auth.mbuz.uk', 'auth.mbuz.dev']
       policy: 'bypass'
     # Everything else behind Authelia requires password + TOTP/passkey
-    - domain: '*.mbuz.uk'
+    - domain: ['*.mbuz.uk', '*.mbuz.dev']
       policy: 'two_factor'
 
 session:
@@ -58,6 +58,9 @@ session:
     - domain: 'mbuz.uk'
       authelia_url: 'https://auth.mbuz.uk'
       # No default_redirection_url: a direct login stays on the portal (logged-in page)
+    # New domain (2026-12); mbuz.uk stays until the migration is finished
+    - domain: 'mbuz.dev'
+      authelia_url: 'https://auth.mbuz.dev'
 
 regulation:
   max_retries: 5
@@ -90,7 +93,9 @@ identity_providers:
         pkce_challenge_method: 'S256'
         redirect_uris:
           - 'https://immich.mbuz.uk/auth/login'
+          - 'https://immich.mbuz.dev/auth/login'
           - 'https://immich.mbuz.uk/user-settings'
+          - 'https://immich.mbuz.dev/user-settings'
           # Direct LAN access (bypasses NPM)
           - 'http://10.0.0.102:2283/auth/login'
           - 'http://10.0.0.102:2283/user-settings'
@@ -114,6 +119,7 @@ identity_providers:
         pkce_challenge_method: 'S256'
         redirect_uris:
           - 'https://pass.mbuz.uk/identity/connect/oidc-signin'
+          - 'https://pass.mbuz.dev/identity/connect/oidc-signin'
         scopes: ['openid', 'offline_access', 'profile', 'email']
         response_types: ['code']
         grant_types: ['authorization_code', 'refresh_token']
@@ -150,6 +156,7 @@ identity_providers:
         pkce_challenge_method: 'S256'
         redirect_uris:
           - 'https://home.mbuz.uk/auth/oidc/callback'
+          - 'https://home.mbuz.dev/auth/oidc/callback'
           - 'http://10.0.0.101:8123/auth/oidc/callback'
         scopes: ['openid', 'profile', 'groups']
         response_types: ['code']
@@ -169,6 +176,7 @@ identity_providers:
         redirect_uris:
           # The web UI origin the user opens Proxmox with
           - 'https://proxmox.mbuz.uk:8006'
+          - 'https://proxmox.mbuz.dev:8006'
           - 'https://10.0.0.1:8006'
         scopes: ['openid', 'profile', 'email']
         response_types: ['code']
@@ -189,6 +197,7 @@ identity_providers:
         redirect_uris:
           # <KOMODO_HOST>/auth/oidc/callback
           - 'https://komodo.mbuz.uk/auth/oidc/callback'
+          - 'https://komodo.mbuz.dev/auth/oidc/callback'
         scopes: ['openid', 'profile', 'email']
         response_types: ['code']
         grant_types: ['authorization_code']
