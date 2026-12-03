@@ -10,9 +10,9 @@ BitTorrent traffic stays inside NordVPN.
 | --- | --- | --- | --- |
 | Plex | `plex` | `lscr.io/linuxserver/plex` | 32400 (host network); media server for the Hisense TV |
 | Seerr | `seerr` | `ghcr.io/seerr-team/seerr` | 5055; request page ("I want this movie"), login with Plex |
-| Prowlarr | `prowlarr` | `lscr.io/linuxserver/prowlarr` | https://prowlarr.mbuz.uk; indexers (RuTracker, RuTor, ...), synced to Radarr/Sonarr |
-| Radarr | `radarr` | `lscr.io/linuxserver/radarr` | https://radarr.mbuz.uk; movies |
-| Sonarr | `sonarr` | `lscr.io/linuxserver/sonarr` | https://sonarr.mbuz.uk; TV shows |
+| Prowlarr | `prowlarr` | `lscr.io/linuxserver/prowlarr` | https://prowlarr.mbuz.dev; indexers (RuTracker, RuTor, ...), synced to Radarr/Sonarr |
+| Radarr | `radarr` | `lscr.io/linuxserver/radarr` | https://radarr.mbuz.dev; movies |
+| Sonarr | `sonarr` | `lscr.io/linuxserver/sonarr` | https://sonarr.mbuz.dev; TV shows |
 | Watchdog | `media-watchdog` | `python:3.13-alpine` | none; Telegram alerts for stuck requests and downloads, unreadable library files and Plex playback errors (see below) |
 
 Prowlarr, Radarr and Sonarr publish no external ports (bound to 127.0.0.1 only). They sit on the `proxy` network

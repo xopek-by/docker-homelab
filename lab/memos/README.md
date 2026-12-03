@@ -6,7 +6,7 @@
 
 | Service | Container | Image | URL/port |
 | --- | --- | --- | --- |
-| memos | `memos` | `ghcr.io/usememos/memos:stable` | https://memos.mbuz.uk (LAN and Tailscale only); no published port, NPM forwards to `memos:5230` |
+| memos | `memos` | `ghcr.io/usememos/memos:stable` | https://memos.mbuz.dev (LAN and Tailscale only); no published port, NPM forwards to `memos:5230` |
 
 ## Configuration
 

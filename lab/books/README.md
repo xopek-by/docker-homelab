@@ -7,8 +7,8 @@ Runs on `apps` (VM 101). Reading device: Kindle (Send-to-Kindle by e-mail).
 
 | Service | Container | Image | URL/port |
 | --- | --- | --- | --- |
-| calibre-web (Calibre-Web Automated) | `calibre-web` | `crocodilestick/calibre-web-automated` | https://books.mbuz.uk - library, web reader, Send-to-Kindle |
-| lazylibrarian | `lazylibrarian` | `lscr.io/linuxserver/lazylibrarian` | https://lazylibrarian.mbuz.uk - wanted books, searches Prowlarr indexers, downloads via Transmission |
+| calibre-web (Calibre-Web Automated) | `calibre-web` | `crocodilestick/calibre-web-automated` | https://books.mbuz.dev - library, web reader, Send-to-Kindle |
+| lazylibrarian | `lazylibrarian` | `lscr.io/linuxserver/lazylibrarian` | https://lazylibrarian.mbuz.dev - wanted books, searches Prowlarr indexers, downloads via Transmission |
 
 Both publish no ports and sit behind NPM + Authelia forward-auth (LAN and
 Tailscale only). CWA trusts the `Remote-User` header from Authelia

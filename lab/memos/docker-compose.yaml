@@ -1,5 +1,5 @@
 # Memos: personal diary / notes, Markdown, SQLite.
-# No published port: reachable only through NPM (memos.mbuz.uk), LAN + Tailscale.
+# No published port: reachable only through NPM (memos.mbuz.dev), LAN + Tailscale.
 # Memos has its own login; the first registered account becomes the admin.
 services:
   memos:

@@ -29,7 +29,7 @@ services:
       - ${CONFIG_ROOT:-/opt/docker_data}/calibre-web:/config
       - ${BOOKS_ROOT:-/srv/books}/ingest:/cwa-book-ingest
       - ${BOOKS_ROOT:-/srv/books}/library:/calibre-library
-    # No published port: reachable only through NPM (books.mbuz.uk) with Authelia,
+    # No published port: reachable only through NPM (books.mbuz.dev) with Authelia,
     # CWA logs the user in from the Remote-User header.
     networks: [proxy]
     logging: *logging

@@ -11,7 +11,7 @@
 - Overview:
     - Hypervisor:
         - Proxmox:
-            href: https://proxmox.mbuz.uk:8006
+            href: https://proxmox.mbuz.dev:8006
             description: Lenovo P520
             icon: proxmox
             widget:
@@ -262,7 +262,7 @@
             key: "{{HOMEPAGE_VAR_PLEX_KEY}}"
 
     - Seerr:
-        href: https://seerr.mbuz.uk
+        href: https://seerr.mbuz.dev
         description: Requests
         icon: overseerr
         server: apps
@@ -285,7 +285,7 @@
 # The *arr pipeline: counters only, so the cards stay the same height.
 - Automation:
     - Radarr:
-        href: https://radarr.mbuz.uk
+        href: https://radarr.mbuz.dev
         description: Movies
         icon: radarr
         server: apps
@@ -296,7 +296,7 @@
             key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
 
     - Sonarr:
-        href: https://sonarr.mbuz.uk
+        href: https://sonarr.mbuz.dev
         description: TV shows
         icon: sonarr
         server: apps
@@ -307,7 +307,7 @@
             key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
 
     - Prowlarr:
-        href: https://prowlarr.mbuz.uk
+        href: https://prowlarr.mbuz.dev
         description: Indexers
         icon: prowlarr
         server: apps
@@ -340,7 +340,7 @@
                       unmonitored: false
 
     - Movies queue:
-        href: https://radarr.mbuz.uk/activity/queue
+        href: https://radarr.mbuz.dev/activity/queue
         icon: radarr
         widget:
             type: radarr
@@ -350,7 +350,7 @@
             fields: ["queued"]
 
     - Episodes queue:
-        href: https://sonarr.mbuz.uk/activity/queue
+        href: https://sonarr.mbuz.dev/activity/queue
         icon: sonarr
         widget:
             type: sonarr
@@ -362,7 +362,7 @@
 # Books: library (Calibre-Web Automated) and the wanted list (LazyLibrarian, no Homepage widget).
 - Books:
     - Library:
-        href: https://books.mbuz.uk
+        href: https://books.mbuz.dev
         description: Calibre-Web, Send to Kindle
         icon: calibre-web
         server: apps
@@ -375,7 +375,7 @@
             fields: ["books", "authors", "series"]
 
     - LazyLibrarian:
-        href: https://lazylibrarian.mbuz.uk
+        href: https://lazylibrarian.mbuz.dev
         description: Wanted books, downloads
         icon: lazylibrarian
         server: apps

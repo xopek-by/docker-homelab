@@ -29,9 +29,9 @@ TG_CHAT = os.environ["TG_CHAT_ID"]
 TG_TOPIC = os.environ.get("TG_TOPIC_ID")
 STATE_FILE = "/state/state.json"
 PUBLIC = {
-    "radarr": os.environ.get("RADARR_PUBLIC_URL", "https://radarr.mbuz.uk"),
-    "sonarr": os.environ.get("SONARR_PUBLIC_URL", "https://sonarr.mbuz.uk"),
-    "seerr": os.environ.get("SEERR_PUBLIC_URL", "https://seerr.mbuz.uk"),
+    "radarr": os.environ.get("RADARR_PUBLIC_URL", "https://radarr.mbuz.dev"),
+    "sonarr": os.environ.get("SONARR_PUBLIC_URL", "https://sonarr.mbuz.dev"),
+    "seerr": os.environ.get("SEERR_PUBLIC_URL", "https://seerr.mbuz.dev"),
 }
 ARR = {"radarr": "http://radarr:7878/api/v3", "sonarr": "http://sonarr:8989/api/v3"}
 SEERR = "http://seerr:5055/api/v1"
