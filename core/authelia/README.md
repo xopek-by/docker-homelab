@@ -55,6 +55,12 @@ users:
 
 Register TOTP or a passkey at `https://auth.mbuz.uk` -> the confirmation code appears in `data/notification.txt`.
 
+Login policy (decided 2026-12-03): no network-based bypass, because the home LAN also carries
+other people's phones and IoT devices. Instead a passkey with user verification (fingerprint,
+Face ID, Windows Hello) is a full two-factor login on its own
+(`webauthn.experimental_enable_passkey_uv_two_factors`), and "remember me" keeps the session for
+a month. Register one passkey per device; the password + TOTP path still works as a fallback.
+
 ### Portal host in NPM (`auth.mbuz.uk`)
 
 A regular NPM proxy host, visible in the UI:
