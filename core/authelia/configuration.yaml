@@ -20,6 +20,9 @@ webauthn:
   display_name: 'mbuz homelab'
   # Allow logging in with a passkey instead of password + second factor
   enable_passkey_login: true
+  # A passkey login with user verification (fingerprint, Face ID, PIN) satisfies
+  # two_factor on its own, so no password prompt follows. Marked experimental upstream.
+  experimental_enable_passkey_uv_two_factors: true
 
 authentication_backend:
   # Password reset needs a working mail notifier; disabled until SMTP is set up
