@@ -96,7 +96,7 @@
 # Running the stacks, the network edge, monitoring and code.
 - Platform:
     - Komodo:
-        href: https://komodo.mbuz.uk
+        href: https://komodo.mbuz.dev
         description: Docker stacks
         icon: komodo
         widget:

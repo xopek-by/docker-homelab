@@ -13,7 +13,7 @@ services:
       SSO_ENABLED: "true"
       # Keep email + master password login as a fallback
       SSO_ONLY: "false"
-      SSO_AUTHORITY: "https://auth.mbuz.uk"
+      SSO_AUTHORITY: "https://auth.mbuz.dev"
       SSO_SCOPES: "email profile offline_access"
       SSO_PKCE: "true"
       SSO_CLIENT_ID: "vaultwarden"
