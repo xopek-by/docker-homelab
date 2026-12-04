@@ -6,7 +6,7 @@ Automation platform. Runs on docker-apps as a Komodo stack.
 
 | Service | Container | Image | URL/port |
 | --- | --- | --- | --- |
-| n8n | `n8n` | `n8nio/n8n` | `https://automate.mbuz.uk` (NPM host protected by Authelia); LAN `http://10.0.0.101:5678` (webhooks from other hosts) |
+| n8n | `n8n` | `n8nio/n8n` | `https://automate.mbuz.dev` (NPM host protected by Authelia); LAN `http://10.0.0.101:5678` (webhooks from other hosts) |
 
 ## Configuration
 
