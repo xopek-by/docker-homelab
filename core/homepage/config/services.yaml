@@ -151,7 +151,7 @@
 # Values are HA templates, so rounding and units are done on the HA side (max 4 fields per card).
 - House:
     - Weather:
-        href: https://home.mbuz.uk/dash-weather
+        href: https://home.mbuz.dev/dash-weather
         description: Gdansk, met.no
         icon: mdi-weather-partly-cloudy
         widget:
@@ -169,7 +169,7 @@
                   label: Humidity
 
     - Air quality:
-        href: https://home.mbuz.uk/dash-weather
+        href: https://home.mbuz.dev/dash-weather
         description: Airly, nearest station
         icon: mdi-air-filter
         widget:
@@ -187,7 +187,7 @@
                   label: PM10
 
     - Home Assistant:
-        href: https://home.mbuz.uk/
+        href: https://home.mbuz.dev/
         description: Right now
         icon: home-assistant
         server: apps
@@ -208,7 +208,7 @@
                   label: PS5
 
     - This week:
-        href: https://home.mbuz.uk/dash-home
+        href: https://home.mbuz.dev/dash-home
         description: Since Monday
         icon: mdi-calendar-week
         widget:
