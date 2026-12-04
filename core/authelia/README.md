@@ -7,7 +7,7 @@ Runs on docker-apps on the external Docker network `proxy`, shared with NPM.
 
 | Service | Container | Image | URL/port |
 | --- | --- | --- | --- |
-| authelia | `authelia` | `authelia/authelia` | `https://auth.mbuz.uk` (portal, via NPM; no published ports, 9091 inside the `proxy` network) |
+| authelia | `authelia` | `authelia/authelia` | `https://auth.mbuz.dev` (portal, via NPM; no published ports, 9091 inside the `proxy` network) |
 | redis | `authelia-redis` | `valkey/valkey` (alpine) | internal network only |
 
 ## Configuration
@@ -53,7 +53,7 @@ users:
     groups: ['admins']
 ```
 
-Register TOTP or a passkey at `https://auth.mbuz.uk` -> the confirmation code appears in `data/notification.txt`.
+Register TOTP or a passkey at `https://auth.mbuz.dev` -> the confirmation code appears in `data/notification.txt`.
 
 Login policy (decided 2026-12-03): no network-based bypass, because the home LAN also carries
 other people's phones and IoT devices. Instead a passkey with user verification (fingerprint,
@@ -61,11 +61,11 @@ Face ID, Windows Hello) is a full two-factor login on its own
 (`webauthn.experimental_enable_passkey_uv_two_factors`), and "remember me" keeps the session for
 a month. Register one passkey per device; the password + TOTP path still works as a fallback.
 
-### Portal host in NPM (`auth.mbuz.uk`)
+### Portal host in NPM (`auth.mbuz.dev`)
 
 A regular NPM proxy host, visible in the UI:
 
-- Domain `auth.mbuz.uk` -> `http` `authelia` `9091`; SSL: `*.mbuz.uk` certificate, Force SSL, HTTP/2, Websockets on, Block exploits off.
+- Domain `auth.mbuz.dev` -> `http` `authelia` `9091`; SSL: `*.mbuz.dev` certificate, Force SSL, HTTP/2, Websockets on, Block exploits off.
 - **Advanced** tab owns `location /` (so NPM does not add its default one):
 
 ```nginx
@@ -112,3 +112,7 @@ location / {
 
 Do **not** put behind forward auth anything used by apps/clients rather than a browser:
 Vaultwarden, Immich (mobile app), git over HTTPS, webhooks. Use the app's own 2FA or OIDC for those.
+
+Domain move (2026-12-04): the portal is `auth.mbuz.dev`; `auth.mbuz.uk` is an NPM redirection host. Passkeys are bound to
+the portal host (RP ID), so they were registered again on `auth.mbuz.dev`. The `mbuz.uk` cookie domain, access rules and
+OIDC redirect URIs stay in `configuration.yaml` until mbuz.uk is retired.

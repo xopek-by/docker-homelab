@@ -10,7 +10,7 @@ set -eu
 
 VM_IP=10.0.0.101
 CACHE=/etc/origin-firewall/cf-ips-v4
-# LAN, Tailscale, and Docker bridge networks on this VM (containers calling *.mbuz.uk)
+# LAN, Tailscale, and Docker bridge networks on this VM (containers calling *.mbuz.dev)
 TRUSTED="10.0.0.0/24 100.64.0.0/10 172.16.0.0/12 192.168.0.0/16"
 
 # Refresh Cloudflare ranges; keep the cached list if the download fails or looks wrong

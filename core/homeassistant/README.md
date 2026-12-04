@@ -7,7 +7,7 @@ add-ons: anything an add-on would do runs as its own container/stack).
 
 | Service | Container | Image | URL/port |
 | --- | --- | --- | --- |
-| homeassistant | `homeassistant` | `ghcr.io/home-assistant/home-assistant` | https://home.mbuz.uk (NPM proxy host 34, LAN + Tailscale only, no Authelia); direct `http://10.0.0.101:8123` (host network) |
+| homeassistant | `homeassistant` | `ghcr.io/home-assistant/home-assistant` | https://home.mbuz.dev (NPM proxy host 34, LAN + Tailscale only, no Authelia); direct `http://10.0.0.101:8123` (host network) |
 
 ## Configuration
 
@@ -42,7 +42,7 @@ uses `network_mode: host` and NPM proxies to `10.0.0.101:8123`.
 
 The HA mobile apps and the companion API do not survive a forward-auth
 redirect. HA uses its own users (enable TOTP in the profile). Access from
-outside the LAN goes through Tailscale only; `home.mbuz.uk` is not published
+outside the LAN goes through Tailscale only; `home.mbuz.dev` is not published
 via Cloudflare.
 
 ### Devices
