@@ -7,7 +7,7 @@ set -eu
 
 CONF_DIR=${CONFIG_DIR:-/opt/docker_data/gdrive-sync}
 LIBRARY=${SEAFILE_LIBRARY:-Google Drive}
-SEAFILE_URL=${SEAFILE_URL:-https://seafile.mbuz.uk}
+SEAFILE_URL=${SEAFILE_URL:-https://seafile.mbuz.dev}
 
 install -d -m 700 "$CONF_DIR"
 

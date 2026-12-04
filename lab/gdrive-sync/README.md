@@ -49,7 +49,7 @@ Operations:
 - Google access is read-only (`drive.readonly` scope).
 - Telegram (Homelab group, Alerts topic) gets a message on the first failed
   run and on recovery, not on every run.
-- Uploads go through NPM (`seafile.mbuz.uk`), whose default body limit is
+- Uploads go through NPM (`seafile.mbuz.dev`), whose default body limit is
   2000 MB, so single files bigger than ~2 GB will fail.
 
 ### One-time setup

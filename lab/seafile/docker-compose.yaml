@@ -75,7 +75,7 @@ services:
     volumes:
       - ${SEAFILE_VOLUME:-/opt/seafile-data}:/shared
     ports:
-      # NPM on docker-apps proxies seafile.mbuz.uk here. Not bound to 10.0.0.102: Docker starts
+      # NPM on docker-apps proxies seafile.mbuz.dev here. Not bound to 10.0.0.102: Docker starts
       # before the VM gets its address after a host reboot, and the bind would fail.
       - "80:80"
     networks:

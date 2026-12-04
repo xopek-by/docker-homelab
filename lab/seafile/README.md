@@ -9,7 +9,7 @@ to be self-hosted, giving users more control over their data and infrastructure.
 
 | Service | Container | Image | URL/port |
 | --- | --- | --- | --- |
-| seafile | `seafile-server` | `seafileltd/seafile-mc` | 80 (`http://localhost`); NPM on docker-apps proxies `seafile.mbuz.uk` here |
+| seafile | `seafile-server` | `seafileltd/seafile-mc` | 80 (`http://localhost`); NPM on docker-apps proxies `seafile.mbuz.dev` here |
 | db | `seafile-database` | `mariadb` | internal; MariaDB for Seafile |
 | memcached | `seafile-memcached` | `memcached` | internal; cache |
 
