@@ -225,7 +225,7 @@
                 - template: "{{ states('sensor.plex_watched_this_week') | float(0) | round(1) }} h"
                   label: Plex
 
-# 3 plain launcher tiles -> one row of 3.
+# 4 plain launcher tiles -> one row of 4.
 - Apps:
     - Vaultwarden:
         href: "{{HOMEPAGE_VAR_VAULTWARDEN_URL}}"
@@ -245,6 +245,14 @@
         description: CV website
         icon: si-biolink
         siteMonitor: "{{HOMEPAGE_VAR_MYSITE_URL}}"
+
+    - Shagi:
+        href: https://shagi.mbuz.dev
+        description: Child milestones
+        icon: mdi-human-child
+        siteMonitor: https://shagi.mbuz.dev/api/health
+        server: apps
+        container: shagi
 
 # ===== Tab "Media" =====
 
