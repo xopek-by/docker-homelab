@@ -21,12 +21,18 @@ Live view in HA goes straight to the camera (`reolink` integration), not through
 
 ## Storage and secrets
 
-- `config.yml` in git, mounted read-only (UI edits do not persist; keep `version:` current or
-  Frigate logs that it cannot migrate the file).
+- `config.yml` in git, mounted read-only (UI edits do not persist). Frigate logs
+  `ERROR Config file is read-only, unable to migrate` on every start: harmless, it checks write
+  access before the version. Keep `version:` equal to `CURRENT_CONFIG_VERSION` after upgrades.
 - `/opt/docker_data/frigate/db` (SQLite), `/opt/docker_data/frigate/media` (empty: no recording).
 - Komodo stack environment: `FRIGATE_RTSP_PASSWORD` (camera admin), `FRIGATE_MQTT_PASSWORD`.
   Frigate UI user `admin`: password printed in the log on first start, kept on CT112 in
   `~/.config/secrets/frigate.env`.
+
+## Publishing
+
+NPM proxy host 38 `frigate.mbuz.dev` → `https://frigate:8971`, LAN + Tailscale only, no Authelia
+(Frigate has its own login). Komodo stack `frigate`, `file_paths: docker-compose.yaml`.
 
 ## Tuning
 
