@@ -66,3 +66,10 @@ Otherwise:
 - NOUS plug (Tuya): re-pair in Smart Life, which changes its local key; fetch the
   new key and update the LocalTuya device.
 - Bambu A1: enter the new Wi-Fi on the printer screen.
+- Reolink E1 Pro "Baby camera" (10.0.0.40, Bedroom): Wi-Fi only through the
+  Reolink app without an account (it shows a QR code to the camera). HA uses the
+  core `reolink` integration over the Baichuan port 9000 and RTSP 554; the HTTP
+  port is not needed. Camera password: only `a-z A-Z 0-9 @$*~_-+=!?.,:;'()[]`,
+  at most 31 characters, or HA rejects it. Reolink cloud (`p2p`/`pushx.reolink.com`)
+  is blocked in AdGuard for 10.0.0.40 except `pool.ntp.org`; push, email and SD
+  recording are off.
