@@ -1,0 +1,28 @@
+# Frigate for the nursery camera: audio detection only (crying -> MQTT -> Home Assistant).
+# No object detection and no recording; live view in HA goes straight to the camera.
+# Secrets (camera and MQTT passwords) come from the Komodo stack environment as FRIGATE_* vars,
+# which Frigate substitutes into config.yml as {FRIGATE_...}.
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:0.18.4
+    container_name: frigate
+    restart: unless-stopped
+    shm_size: "256mb"   # Frigate asked for at least 146MB for one camera
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      FRIGATE_RTSP_PASSWORD: ${FRIGATE_RTSP_PASSWORD:?set in Komodo stack environment}
+      FRIGATE_MQTT_PASSWORD: ${FRIGATE_MQTT_PASSWORD:?set in Komodo stack environment}
+    volumes:
+      - ./config.yml:/config/config.yml:ro
+      - /opt/docker_data/frigate/db:/db
+      - /opt/docker_data/frigate/media:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 268435456
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
