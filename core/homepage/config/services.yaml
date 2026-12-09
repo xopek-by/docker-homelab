@@ -251,8 +251,6 @@
         description: Child milestones
         icon: mdi-human-child
         siteMonitor: https://shagi.mbuz.dev/api/health
-        server: apps
-        container: shagi
 
 # ===== Tab "Media" =====
 
