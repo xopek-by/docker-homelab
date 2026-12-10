@@ -28,6 +28,7 @@
         #controls {
             position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
             display: flex; gap: 12px; transition: opacity .3s;
+            z-index: 10;   /* the player is positioned and comes later in the DOM */
         }
         #controls.hidden { opacity: 0; pointer-events: none; }
         #controls button {
