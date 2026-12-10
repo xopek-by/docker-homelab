@@ -43,7 +43,7 @@ account opens only this page.
 
 ## Monitoring
 
-Zabbix host `lan-web` (LAN proxy group), web scenario "Baby cam" every 2 min: manifest 200 and
+Zabbix host `baby-cam` "Baby cam" (LAN proxy group), web scenario "Baby cam" every 2 min: manifest 200 and
 `/` → 302 to Authelia; trigger "Baby cam (baby.mbuz.dev): page unavailable in LAN" (Average,
 two failures in a row).
 
