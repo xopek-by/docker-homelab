@@ -19,6 +19,12 @@ automation `baby_cry_alert` → Telegram topic My Home (one message, then 5 min 
 
 Live view in HA goes straight to the camera (`reolink` integration), not through Frigate.
 
+go2rtc also holds the main stream `baby` for the baby monitor page (`core/baby-cam`,
+https://baby.mbuz.dev): it reaches go2rtc through Frigate's internal port 5000
+(`/live/mse/api/ws`), and go2rtc opens the camera main stream only while the page is open.
+A change of `config.yml` alone does not recreate the container on DeployStack: run
+`docker restart frigate`.
+
 ## Storage and secrets
 
 - `config.yml` in git, mounted read-only (UI edits do not persist). Frigate logs
