@@ -41,6 +41,12 @@ Authelia: rule `baby.mbuz.dev` → `one_factor` for group `family` (password, "r
 the session a month); every other `*.mbuz.dev` host is limited to group `admins`, so a family
 account opens only this page.
 
+## Monitoring
+
+Zabbix host `lan-web` (LAN proxy group), web scenario "Baby cam" every 2 min: manifest 200 and
+`/` → 302 to Authelia; trigger "Baby cam (baby.mbuz.dev): page unavailable in LAN" (Average,
+two failures in a row).
+
 ## Install on a phone
 
 Open https://baby.mbuz.dev on the home Wi-Fi, log in with "Remember me", then
