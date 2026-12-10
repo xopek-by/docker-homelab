@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Малыш">
+    <!-- use-credentials: the manifest sits behind Authelia like the rest of the site -->
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="icon" href="/icons/icon-192.png">
+    <title>Малыш</title>
+    <style>
+        html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+        video-stream { display: block; width: 100vw; height: 100vh; height: 100dvh; }
+        video-stream video { width: 100%; height: 100%; object-fit: contain; }
+        /* Shown until the first frame arrives and whenever the stream drops */
+        #status {
+            position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+            color: #888; font: 16px system-ui, sans-serif; pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+<div id="status">Подключаюсь…</div>
+<script type="module" src="./video-stream.js"></script>
+<script type="module">
+    await customElements.whenDefined('video-stream');
+    const video = document.createElement('video-stream');
+    // No WebRTC: its media port is not published. MSE carries the camera's AAC audio as is;
+    // HLS covers older iPhones without MSE, MJPEG is the last resort (no sound).
+    video.mode = 'mse,hls,mjpeg';
+    video.background = false;   // stop streaming while the app is in the background
+    video.src = new URL('api/ws?src=baby', location.href);
+    document.body.appendChild(video);
+
+    const status = document.getElementById('status');
+    const v = video.video;   // created by the player on connect
+    v.addEventListener('playing', () => { status.hidden = true; });
+    v.addEventListener('waiting', () => { status.textContent = 'Загружаю…'; status.hidden = false; });
+</script>
+</body>
+</html>

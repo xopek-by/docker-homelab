@@ -40,8 +40,14 @@ access_control:
   rules:
     - domain: ['auth.mbuz.uk', 'auth.mbuz.dev']
       policy: 'bypass'
-    # Everything else behind Authelia requires password + TOTP/passkey
+    # Baby monitor page (core/baby-cam): family accounts log in with a password only.
+    # LAN + Tailscale only (NPM), and "remember me" keeps the session for a month.
+    - domain: 'baby.mbuz.dev'
+      subject: 'group:family'
+      policy: 'one_factor'
+    # Everything else behind Authelia requires password + TOTP/passkey, admins only
     - domain: ['*.mbuz.uk', '*.mbuz.dev']
+      subject: 'group:admins'
       policy: 'two_factor'
 
 session:

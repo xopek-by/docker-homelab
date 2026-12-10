@@ -16,6 +16,9 @@ go2rtc:
     # One connection to the camera; Frigate reads the restream below.
     baby_sub:
       - "rtsp://admin:{FRIGATE_RTSP_PASSWORD}@10.0.0.40:554/h264Preview_01_sub"
+    # Main stream for the baby-cam page (core/baby-cam); go2rtc opens it only while someone watches.
+    baby:
+      - "rtsp://admin:{FRIGATE_RTSP_PASSWORD}@10.0.0.40:554/h264Preview_01_main"
 
 cameras:
   baby:
@@ -26,6 +29,10 @@ cameras:
           roles:
             - audio
             - detect
+    live:
+      streams:
+        Main: baby
+        Sub: baby_sub
     detect:
       enabled: false        # no object detection, audio only
       fps: 1                # the detect role still decodes video; keep it cheap
