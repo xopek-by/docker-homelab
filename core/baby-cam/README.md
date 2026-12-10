@@ -45,4 +45,4 @@ account opens only this page.
 
 Open https://baby.mbuz.dev on the home Wi-Fi, log in with "Remember me", then
 iPhone: Share → "На экран Домой"; Android Chrome: menu → "Установить приложение".
-Tap the video to get controls and turn the sound on (browsers start video muted).
+Own buttons (sound, full screen) instead of the native controls, so there is no timeline; they fade after 4 s, a tap brings them back. Browsers may start the video muted: tap the sound button.
