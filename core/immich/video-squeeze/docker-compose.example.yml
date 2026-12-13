@@ -9,7 +9,7 @@ services:
     environment:
       DB_HOSTNAME: database
       IMMICH_URL: http://immich-server:2283
-      IMMICH_API_KEY: ${SQUEEZE_API_KEY}   # permission: asset.read, job.create (metadata refresh)
+      IMMICH_API_KEY: ${SQUEEZE_API_KEY}   # permissions: job.create, asset.update (metadata refresh)
       DRY_RUN: "true"                      # start with a dry run, read the log, then set "false"
       VMAF_TARGET: "90"
       CRF_LADDER: "31,28,25"

@@ -49,7 +49,7 @@ For each uploaded video older than `MIN_AGE_DAYS`, largest first:
 ## Install
 
 Add the service from `docker-compose.example.yml` to Immich's compose file, create
-an Immich API key (permissions: asset read, job create) and set it as
+an Immich API key (permissions: `job.create` and `asset.update`; Immich only refreshes assets owned by the key's user) and set it as
 `SQUEEZE_API_KEY` in Immich's `.env`. Start with the dry run:
 
 ```sh
