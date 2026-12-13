@@ -120,7 +120,9 @@ services:
       VMAF_TARGET: ${SQUEEZE_VMAF_TARGET:-90}
       CRF_LADDER: 31,28,25
       MIN_AGE_DAYS: 30
-      ACTIVE_HOURS: ${SQUEEZE_ACTIVE_HOURS:-}
+      # Zabbix maintenance 24 suppresses CPU/load alerts 00:00-07:30 for this window
+      ACTIVE_HOURS: ${SQUEEZE_ACTIVE_HOURS:-01:00-07:00}
+      THREADS: 8
       QUARANTINE_DAYS: 7
       DECODE_THREADS: 2
       TELEGRAM_BOT_TOKEN: ${SQUEEZE_TELEGRAM_BOT_TOKEN:-}
@@ -136,6 +138,8 @@ services:
       - /opt/docker_data/immich-video-squeeze/work:/work
       - ${SQUEEZE_QUARANTINE:-/opt/docker_data/immich-video-squeeze/quarantine}:/quarantine
     mem_limit: 4g
+    # 8 of the host's 12 threads, so small LXCs and Immich keep headroom
+    cpus: 8
     cpu_shares: 128
     networks:
       - immich-net
