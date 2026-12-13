@@ -1,0 +1,36 @@
+# Add this service to Immich's docker-compose.yml (same project, same .env).
+services:
+  immich-video-squeeze:
+    container_name: immich-video-squeeze
+    build: ./video-squeeze   # or: image: <registry>/immich-video-squeeze:<tag>
+    restart: unless-stopped
+    env_file:
+      - .env            # Immich's .env: DB_PASSWORD, DB_USERNAME, DB_DATABASE_NAME
+    environment:
+      DB_HOSTNAME: database
+      IMMICH_URL: http://immich-server:2283
+      IMMICH_API_KEY: ${SQUEEZE_API_KEY}   # permission: asset.read, job.create (metadata refresh)
+      DRY_RUN: "true"                      # start with a dry run, read the log, then set "false"
+      VMAF_TARGET: "90"
+      CRF_LADDER: "31,28,25"
+      MIN_AGE_DAYS: "30"
+      ACTIVE_HOURS: "01:00-07:00"
+      QUARANTINE_DAYS: "7"
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      # Must be the same storage Immich uses, mounted at the same path
+      - ${UPLOAD_LOCATION}:/usr/src/app/upload
+      - squeeze-data:/data
+      - ${SQUEEZE_QUARANTINE:-./squeeze-quarantine}:/quarantine
+      # Scratch space on a local disk: about 3x the largest video.
+      # Not tmpfs: tmpfs pages count against mem_limit.
+      - squeeze-work:/work
+    mem_limit: 4g
+    cpu_shares: 128           # yield CPU to Immich and everything else
+    depends_on:
+      - database
+      - immich-server
+
+volumes:
+  squeeze-data:
+  squeeze-work:

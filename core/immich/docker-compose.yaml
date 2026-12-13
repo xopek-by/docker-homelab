@@ -100,6 +100,45 @@ services:
       start_interval: 30s
       start_period: 5m
 
+  # Re-encodes original videos in place, quality picked by VMAF (see video-squeeze/README.md).
+  # Off by default: start with `docker compose --profile squeeze up -d video-squeeze`.
+  video-squeeze:
+    image: immich-video-squeeze:local
+    container_name: immich-video-squeeze
+    restart: unless-stopped
+    profiles:
+      - squeeze
+    build: ./video-squeeze
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      DB_HOSTNAME: database
+      IMMICH_URL: http://immich-server:2283
+      IMMICH_API_KEY: ${SQUEEZE_API_KEY:-}
+      DRY_RUN: ${SQUEEZE_DRY_RUN:-true}
+      VMAF_TARGET: ${SQUEEZE_VMAF_TARGET:-90}
+      CRF_LADDER: 31,28,25
+      MIN_AGE_DAYS: 30
+      ACTIVE_HOURS: ${SQUEEZE_ACTIVE_HOURS:-}
+      QUARANTINE_DAYS: 7
+      DECODE_THREADS: 2
+      TELEGRAM_BOT_TOKEN: ${SQUEEZE_TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${SQUEEZE_TELEGRAM_CHAT_ID:-}
+      TELEGRAM_THREAD_ID: ${SQUEEZE_TELEGRAM_THREAD_ID:-}
+    volumes:
+      - ${UPLOAD_LOCATION}:/usr/src/app/upload
+      - /opt/docker_data/immich-video-squeeze/data:/data
+      - /opt/docker_data/immich-video-squeeze/work:/work
+      - ${SQUEEZE_QUARANTINE:-/opt/docker_data/immich-video-squeeze/quarantine}:/quarantine
+    mem_limit: 4g
+    cpu_shares: 128
+    networks:
+      - immich-net
+    depends_on:
+      - database
+      - immich-server
+
 volumes:
   model-cache:
 
