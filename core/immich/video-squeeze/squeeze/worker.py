@@ -1,13 +1,15 @@
-"""Processing of one asset: copy, encode down a CRF ladder, score, replace in place.
+"""Processing of one video: copy, encode down a CRF ladder, score, replace in place.
 
-Safety rules:
-- the source file must hash to the checksum Immich stored, so a file that was
-  already changed (by us or anyone) is never processed;
+Two kinds of items share the pipeline:
+- Immich assets: the source must hash to the checksum Immich stored, and after
+  the swap the file size and metadata are refreshed in Immich. Immich's
+  checksum is left as it was, so mobile apps keep the video as backed up.
+- Plain files in FOLDERS: no Immich, the file must not change while we work.
+
+Safety rules for both:
 - the original is copied to the quarantine before the file is touched;
 - the new file is written next to the original and swapped in with an atomic
-  rename, then read back and hashed;
-- Immich's checksum is left as it was, so mobile apps keep recognising the
-  video as backed up and do not upload it again.
+  rename, then read back and hashed; on mismatch the original goes back.
 """
 import hashlib
 import json
@@ -20,14 +22,26 @@ from pathlib import Path
 
 from . import media
 from .config import Config
-from .immich import Asset, Immich
+from .immich import Immich
 from .state import State
 
 log = logging.getLogger(__name__)
 
 
 class Skip(Exception):
-    """The asset is fine as it is; not an error."""
+    """The video is fine as it is; not an error."""
+
+
+@dataclass
+class Item:
+    id: str                       # Immich asset id, or "file:<path>"
+    path: str                     # path as stored in state (Immich path, or local path for files)
+    local: str                    # path inside this container
+    checksum: bytes | None = None  # Immich checksum; None for plain files
+
+    @property
+    def is_asset(self) -> bool:
+        return self.checksum is not None
 
 
 @dataclass
@@ -49,9 +63,14 @@ def sha1_file(path: str) -> bytes:
 
 
 def _fsync_dir(path: str) -> None:
-    fd = os.open(path, os.O_RDONLY)
+    try:
+        fd = os.open(path, os.O_RDONLY)
+    except OSError:
+        return
     try:
         os.fsync(fd)
+    except OSError:
+        pass  # some network filesystems refuse fsync on directories
     finally:
         os.close(fd)
 
@@ -64,35 +83,35 @@ def _copy_synced(src: str, dst: str) -> None:
 
 
 class Worker:
-    def __init__(self, cfg: Config, immich: Immich, state: State):
+    def __init__(self, cfg: Config, immich: Immich | None, state: State):
         self.cfg = cfg
         self.immich = immich
         self.state = state
 
     # ------------------------------------------------------------------
-    def process(self, asset: Asset, force_dry_run: bool | None = None) -> Result:
+    def process(self, item: Item, force_dry_run: bool | None = None) -> Result:
         dry = self.cfg.dry_run if force_dry_run is None else force_dry_run
-        work = Path(self.cfg.work_dir) / asset.id
+        work = Path(self.cfg.work_dir) / hashlib.sha1(item.id.encode()).hexdigest()[:16]
         shutil.rmtree(work, ignore_errors=True)
         work.mkdir(parents=True)
         started = time.time()
         try:
-            result = self._process(asset, work, dry)
+            result = self._process(item, work, dry)
         except Skip as exc:
             result = Result("skipped", str(exc))
         except Exception as exc:  # noqa: BLE001 - one bad file must not stop the queue
-            log.exception("asset %s failed", asset.id)
+            log.exception("%s failed", item.id)
             result = Result("failed", f"{type(exc).__name__}: {exc}"[:300])
         finally:
             shutil.rmtree(work, ignore_errors=True)
-        log.info("asset %s %s %s (%.0fs) %s", asset.id, result.status, result.reason,
-                 time.time() - started, asset.original_path)
+        log.info("%s %s %s (%.0fs) %s", item.id, result.status, result.reason,
+                 time.time() - started, item.path)
         return result
 
     # ------------------------------------------------------------------
-    def _process(self, asset: Asset, work: Path, dry: bool) -> Result:
+    def _process(self, item: Item, work: Path, dry: bool) -> Result:
         cfg = self.cfg
-        local = cfg.to_local(asset.original_path)
+        local = item.local
         ext = os.path.splitext(local)[1].lower()
         if ext not in cfg.extensions:
             raise Skip(f"extension {ext}")
@@ -107,17 +126,16 @@ class Worker:
             raise Skip(f"already efficient (bpp {src_probe.bpp:.3f})")
 
         # Work on a local copy when scratch space allows (the source is read up to
-        # seven times); otherwise read it from storage. Either way it must be
-        # byte-identical to what Immich indexed.
+        # seven times); otherwise read it from storage.
         free = shutil.disk_usage(str(work)).free
         if st.st_size * 3 < free:
             src = str(work / f"source{ext}")
             shutil.copyfile(local, src)
         else:
-            log.info("asset %s: %.1f GB does not fit scratch space, reading from storage",
-                     asset.id, st.st_size / 1e9)
+            log.info("%s: %.1f GB does not fit scratch space, reading from storage",
+                     item.id, st.st_size / 1e9)
             src = local
-        if sha1_file(src) != asset.checksum:
+        if item.is_asset and sha1_file(src) != item.checksum:
             raise Skip("file differs from Immich checksum")
 
         src_frames = media.count_frames(src, cfg.decode_threads)
@@ -131,7 +149,7 @@ class Worker:
                 # Milder CRF values only get bigger: stop here
                 raise Skip(f"saving below {cfg.min_savings:.0%} at crf {crf}")
             score = media.vmaf(cfg, out, src, str(work / f"vmaf{crf}.json"))
-            log.info("asset %s crf %d: %.1f MB -> %.1f MB, vmaf %.2f", asset.id, crf,
+            log.info("%s crf %d: %.1f MB -> %.1f MB, vmaf %.2f", item.id, crf,
                      st.st_size / 1e6, new_size / 1e6, score)
             if score >= cfg.vmaf_target:
                 best = (crf, out, new_size, score)
@@ -143,46 +161,52 @@ class Worker:
         if dry:
             return result
 
-        quarantine = self._replace(asset, local, st, src, out)
+        quarantine = self._replace(item, st, src, out)
         # Record first: from here on the file on disk is the new one
-        self.state.record(asset.id, asset.original_path, "replaced", reason="",
+        new_st = os.stat(local)
+        self.state.record(item.id, item.path, "replaced", reason="",
                           orig_size=st.st_size, new_size=new_size, crf=crf, vmaf=score,
-                          orig_checksum=asset.checksum, new_sha1=sha1_file(out),
-                          quarantine_path=quarantine, quarantine_purged=0)
-        self.immich.set_file_size(asset.id, new_size)
-        self.immich.refresh_metadata(asset.id)
+                          orig_checksum=item.checksum or sha1_file(quarantine),
+                          new_sha1=sha1_file(out), quarantine_path=quarantine,
+                          quarantine_purged=0, file_mtime=new_st.st_mtime_ns)
+        if item.is_asset and self.immich:
+            self.immich.set_file_size(item.id, new_size)
+            self.immich.refresh_metadata(item.id)
         return result
 
     # ------------------------------------------------------------------
-    def _replace(self, asset: Asset, local: str, st: os.stat_result, src: str, out: str) -> str:
+    def _replace(self, item: Item, st: os.stat_result, src: str, out: str) -> str:
+        local = item.local
         # Re-check that nothing changed while we were encoding
         now = os.stat(local)
         if (now.st_size, now.st_mtime_ns) != (st.st_size, st.st_mtime_ns):
             raise Skip("file changed during encoding")
-        fresh = self.immich.get_asset(asset.id)
-        if fresh is None or fresh.checksum != asset.checksum or fresh.original_path != asset.original_path:
-            raise Skip("asset changed in Immich during encoding")
+        if item.is_asset and self.immich:
+            fresh = self.immich.get_asset(item.id)
+            if fresh is None or fresh.checksum != item.checksum or fresh.original_path != item.path:
+                raise Skip("asset changed in Immich during encoding")
 
         # 1. Keep the original in the quarantine
-        qdir = Path(self.cfg.quarantine_dir) / asset.id
+        qdir = Path(self.cfg.quarantine_dir) / hashlib.sha1(item.id.encode()).hexdigest()[:16]
         qdir.mkdir(parents=True, exist_ok=True)
         qfile = str(qdir / os.path.basename(local))
         _copy_synced(src, qfile)
         if os.path.getsize(qfile) != st.st_size:
             raise RuntimeError("quarantine copy has a wrong size")
-        (qdir / "asset.json").write_text(json.dumps({
-            "assetId": asset.id, "originalPath": asset.original_path,
-            "checksum": asset.checksum.hex(), "size": st.st_size, "savedAt": time.time()}))
+        (qdir / "item.json").write_text(json.dumps({
+            "id": item.id, "path": item.path,
+            "checksum": item.checksum.hex() if item.checksum else None,
+            "size": st.st_size, "savedAt": time.time()}))
 
         # 2. Write the new file beside the original and swap it in atomically
         tmp = os.path.join(os.path.dirname(local), f".{os.path.basename(local)}.squeeze-tmp")
         _copy_synced(out, tmp)
         try:
-            os.chmod(tmp, st.st_mode & 0o7777)
             try:
+                os.chmod(tmp, st.st_mode & 0o7777)
                 os.chown(tmp, st.st_uid, st.st_gid)
-            except PermissionError:
-                pass
+            except OSError:
+                pass  # not every filesystem keeps owners and modes
             os.utime(tmp, ns=(st.st_atime_ns, st.st_mtime_ns))
             os.replace(tmp, local)
             _fsync_dir(os.path.dirname(local))
@@ -192,7 +216,6 @@ class Worker:
 
         # 3. Read back what landed on storage
         if sha1_file(local) != sha1_file(out):
-            # Put the original back right away
             self._restore_file(qfile, local, st)
             raise RuntimeError("read-back hash mismatch; original restored")
         return qfile
@@ -206,21 +229,23 @@ class Worker:
         _fsync_dir(os.path.dirname(local))
 
     # ------------------------------------------------------------------
-    def restore(self, asset_id: str) -> str:
-        """Put the quarantined original back and mark the asset as restored."""
-        row = self.state.get(asset_id)
+    def restore(self, item_id: str) -> str:
+        """Put the quarantined original back and mark the item as restored."""
+        row = self.state.get(item_id)
         if row is None or row["status"] != "replaced":
-            raise RuntimeError(f"asset {asset_id} was not replaced by this tool")
+            raise RuntimeError(f"{item_id} was not replaced by this tool")
         if row["quarantine_purged"] or not row["quarantine_path"] or not os.path.exists(row["quarantine_path"]):
-            raise RuntimeError(f"original of {asset_id} is no longer in the quarantine")
-        local = self.cfg.to_local(row["path"])
+            raise RuntimeError(f"original of {item_id} is no longer in the quarantine")
+        is_asset = not item_id.startswith("file:")
+        local = self.cfg.to_local(row["path"]) if is_asset else row["path"]
         if sha1_file(row["quarantine_path"]) != bytes(row["orig_checksum"]):
             raise RuntimeError("quarantined file does not match the original checksum")
         self._restore_file(row["quarantine_path"], local)
-        self.immich.set_file_size(asset_id, row["orig_size"])
-        self.immich.refresh_metadata(asset_id)
-        self.immich.drop_checksum_report(asset_id)
-        self.state.record(asset_id, row["path"], "restored", reason="restored by user")
+        if is_asset and self.immich:
+            self.immich.set_file_size(item_id, row["orig_size"])
+            self.immich.refresh_metadata(item_id)
+            self.immich.drop_checksum_report(item_id)
+        self.state.record(item_id, row["path"], "restored", reason="restored by user")
         return local
 
     # ------------------------------------------------------------------
@@ -228,8 +253,7 @@ class Worker:
         cutoff = time.time() - self.cfg.quarantine_days * 86400
         purged = 0
         for row in self.state.quarantine_due(cutoff):
-            qdir = os.path.dirname(row["quarantine_path"])
-            shutil.rmtree(qdir, ignore_errors=True)
+            shutil.rmtree(os.path.dirname(row["quarantine_path"]), ignore_errors=True)
             self.state.mark_purged(row["asset_id"])
             purged += 1
         return purged
@@ -237,6 +261,8 @@ class Worker:
     def clear_own_integrity_reports(self) -> int:
         """Drop Immich checksum_mismatch reports for files this tool replaced,
         but only when the file on disk is exactly the file this tool wrote."""
+        if not self.immich:
+            return 0
         replaced = {r["asset_id"]: r for r in self.state.replaced()}
         cleared = 0
         for asset_id, path in self.immich.checksum_mismatch_reports():

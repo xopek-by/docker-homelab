@@ -31,6 +31,14 @@ def _list_int(name: str, default: str) -> list[int]:
 
 @dataclass
 class Config:
+    # Immich assets; set IMMICH_ENABLED=false to process only FOLDERS
+    immich_enabled: bool = field(default_factory=lambda: _bool("IMMICH_ENABLED", True))
+    # Plain folders (paths inside the container), processed like Immich videos
+    folders: list[str] = field(default_factory=lambda: [
+        f.strip().rstrip("/") for f in os.environ.get("FOLDERS", "").split(",") if f.strip()])
+    # Leave files alone until they have not changed for this long (copy in progress)
+    folder_min_age_hours: int = field(default_factory=lambda: _int("FOLDER_MIN_AGE_HOURS", 24))
+
     # Immich database (same variable names as Immich)
     db_host: str = field(default_factory=lambda: os.environ.get("DB_HOSTNAME", "database"))
     db_port: int = field(default_factory=lambda: _int("DB_PORT", 5432))

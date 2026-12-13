@@ -18,6 +18,7 @@ create table if not exists assets (
     quarantine_path text,
     quarantine_purged integer default 0,
     attempts        integer default 0,
+    file_mtime      integer,            -- plain files: mtime_ns when last seen
     updated_at      real not null
 );
 create index if not exists assets_status on assets(status);
@@ -31,6 +32,10 @@ class State:
         self.db = sqlite3.connect(str(Path(state_dir) / "state.sqlite3"))
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        cols = {r[1] for r in self.db.execute("pragma table_info(assets)")}
+        if "file_mtime" not in cols:  # databases created by 0.1.0
+            self.db.execute("alter table assets add column file_mtime integer")
+            self.db.commit()
 
     def get(self, asset_id: str):
         return self.db.execute("select * from assets where asset_id = ?", (asset_id,)).fetchone()
@@ -53,8 +58,16 @@ class State:
                         f"on conflict(asset_id) do update set {updates}", list(cols.values()))
         self.db.commit()
 
+    def file_done(self, item_id: str, mtime_ns: int, max_attempts: int) -> bool:
+        """A plain file needs no work if it was handled and has not changed since."""
+        row = self.get(item_id)
+        if row is None or row["file_mtime"] != mtime_ns:
+            return False
+        return row["status"] != "failed" or row["attempts"] >= max_attempts
+
     def replaced(self):
-        return self.db.execute("select * from assets where status = 'replaced'").fetchall()
+        return self.db.execute("select * from assets where status = 'replaced' "
+                               "and asset_id not like 'file:%'").fetchall()
 
     def quarantine_due(self, older_than: float):
         return self.db.execute(

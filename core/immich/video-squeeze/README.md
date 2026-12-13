@@ -46,6 +46,15 @@ For each uploaded video older than `MIN_AGE_DAYS`, largest first:
 
 `DRY_RUN=true` (the default) does steps 1-4 only and records what it would save.
 
+### Plain folders
+
+`FOLDERS` (comma-separated paths inside the container) adds video files that are
+not in Immich, such as camera or drone footage on a NAS share. They go through
+the same encode, score and replace steps, without the Immich checks. Files that
+changed in the last `FOLDER_MIN_AGE_HOURS` are left for later (a copy may be in
+progress); a file is processed again only if it changes after that. With
+`IMMICH_ENABLED=false` the tool works on folders only and needs no database.
+
 ## Install
 
 Add the service from `docker-compose.example.yml` to Immich's compose file, create
@@ -73,6 +82,8 @@ Then set `DRY_RUN=false`.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `DB_HOSTNAME`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE_NAME` | Immich defaults | Immich database (same names as Immich's `.env`) |
+| `IMMICH_ENABLED` | `true` | `false`: folders only, no Immich |
+| `FOLDERS` / `FOLDER_MIN_AGE_HOURS` | empty / `24` | plain folders to process, and how long a file must be unchanged |
 | `IMMICH_URL` | `http://immich-server:2283` | Immich server |
 | `IMMICH_API_KEY` | | for metadata refresh after a replacement |
 | `IMMICH_MEDIA_PATH` / `LOCAL_MEDIA_PATH` | `/usr/src/app/upload` | upload folder inside Immich / inside this container |

@@ -126,8 +126,12 @@ services:
       TELEGRAM_BOT_TOKEN: ${SQUEEZE_TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_CHAT_ID: ${SQUEEZE_TELEGRAM_CHAT_ID:-}
       TELEGRAM_THREAD_ID: ${SQUEEZE_TELEGRAM_THREAD_ID:-}
+      # Plain folder re-encoded the same way (TrueNAS share media/Video)
+      FOLDERS: /media/Video
+      FOLDER_MIN_AGE_HOURS: 24
     volumes:
       - ${UPLOAD_LOCATION}:/usr/src/app/upload
+      - media-video:/media/Video
       - /opt/docker_data/immich-video-squeeze/data:/data
       - /opt/docker_data/immich-video-squeeze/work:/work
       - ${SQUEEZE_QUARANTINE:-/opt/docker_data/immich-video-squeeze/quarantine}:/quarantine
@@ -141,6 +145,13 @@ services:
 
 volumes:
   model-cache:
+  # SMB share for video-squeeze FOLDERS; a comma in the password must be written as ",,"
+  media-video:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: //10.0.0.200/media/Video
+      o: addr=10.0.0.200,username=${SQUEEZE_SMB_USERNAME:-},password=${SQUEEZE_SMB_PASSWORD:-},uid=0,gid=0,file_mode=0777,dir_mode=0777,nolease,vers=3.0
 
 networks:
   immich-net:
